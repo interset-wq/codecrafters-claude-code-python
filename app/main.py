@@ -128,7 +128,7 @@ def main():
                     output = tc_res.stdout + tc_res.stderr
                     print(output)
                     messages.append(
-                        {"role": "tool", "tool_call_id": tc.id, "content": tc_res}
+                        {"role": "tool", "tool_call_id": tc.id, "content": output}
                     )
 
         else:
