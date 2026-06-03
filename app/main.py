@@ -2,7 +2,6 @@ import argparse
 import os
 import sys
 import json
-from pprint import pprint
 
 from dotenv import load_dotenv
 
@@ -49,7 +48,28 @@ def main():
                             "required": ["file_path"],
                         },
                     },
-                }
+                },
+                {
+                    "type": "function",
+                    "function": {
+                        "name": "Write",
+                        "description": "Write content to a file",
+                        "parameters": {
+                            "type": "object",
+                            "required": ["file_path", "content"],
+                            "properties": {
+                                "file_path": {
+                                    "type": "string",
+                                    "description": "The path of the file to write to",
+                                },
+                                "content": {
+                                    "type": "string",
+                                    "description": "The content to write to the file",
+                                },
+                            },
+                        },
+                    },
+                },
             ],
         )
 
@@ -72,6 +92,14 @@ def main():
                         messages.append(
                             {"role": "tool", "tool_call_id": tc.id, "content": tc_res}
                         )
+                elif tc.function.name == 'Write':
+                    tc_res = tool_args['content']
+                    with open(tool_args['file_path'], 'w+', encoding='utf-8') as f:
+                        f.write(tc_res)
+                        messages.append(
+                            {"role": "tool", "tool_call_id": tc.id, "content": tc_res}
+                        )
+
         else:
             print(msg.content.strip())
             break
