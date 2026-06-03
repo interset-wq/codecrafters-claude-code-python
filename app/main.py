@@ -2,6 +2,7 @@ import argparse
 import os
 import sys
 import json
+import subprocess
 
 from dotenv import load_dotenv
 
@@ -70,6 +71,23 @@ def main():
                         },
                     },
                 },
+                {
+                    "type": "function",
+                    "function": {
+                        "name": "Bash",
+                        "description": "Execute a shell command",
+                        "parameters": {
+                            "type": "object",
+                            "required": ["command"],
+                            "properties": {
+                                "command": {
+                                    "type": "string",
+                                    "description": "The command to execute",
+                                }
+                            },
+                        },
+                    },
+                },
             ],
         )
 
@@ -92,13 +110,26 @@ def main():
                         messages.append(
                             {"role": "tool", "tool_call_id": tc.id, "content": tc_res}
                         )
-                elif tc.function.name == 'Write':
-                    tc_res = tool_args['content']
-                    with open(tool_args['file_path'], 'w+', encoding='utf-8') as f:
+                elif tc.function.name == "Write":
+                    tc_res = tool_args["content"]
+                    with open(tool_args["file_path"], "w+", encoding="utf-8") as f:
                         f.write(tc_res)
                         messages.append(
                             {"role": "tool", "tool_call_id": tc.id, "content": tc_res}
                         )
+                elif tc.function.name == "Bash":
+                    cmd = tool_args["command"]
+                    tc_res = subprocess.run(
+                        cmd,
+                        shell=True,
+                        capture_output=True,
+                        text=True
+                    )
+                    output = tc_res.stdout + tc_res.stderr
+                    print(output)
+                    messages.append(
+                        {"role": "tool", "tool_call_id": tc.id, "content": tc_res}
+                    )
 
         else:
             print(msg.content.strip())
