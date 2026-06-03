@@ -55,13 +55,18 @@ def main():
     # You can use print statements as follows for debugging, they'll be visible when running tests.
     print("Logs from your program will appear here!", file=sys.stderr)
 
-    # print(chat.choices[0].message.content)
-
-    for tc in chat.choices[0].message.tool_calls or []:        
-        args = json.loads(tc.function.arguments)        
-        if tc.function.name == "Read":            
-            with open(args["file_path"]) as f:                
-                print(f.read())
+    msg = chat.choices[0].message
+    # =====核心修改=====
+    # 有工具调用 → 读文件打印内容
+    if msg.tool_calls:
+        for tc in msg.tool_calls:
+            tool_args = json.loads(tc.function.arguments)
+            if tc.function.name == "Read":
+                with open(tool_args["file_path"]) as f:
+                    print(f.read())
+    # 无工具调用 → 直接打印AI返回文本（比如数字1）
+    else:
+        print(msg.content.strip())
 
 if __name__ == "__main__":
     main()
